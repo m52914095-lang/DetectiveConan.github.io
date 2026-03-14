@@ -1,0 +1,37 @@
+name: Sync DoodStream and Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main # Or your main branch name
+  workflow_dispatch: # Allows manual triggering of the workflow
+
+jobs:
+  sync-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v2
+
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: pip install requests
+
+    - name: Run Bulk Sync Tool
+      env:
+        DOOD_API_KEY: ${{ secrets.DOOD_API_KEY }}
+      run: python update_html.py
+
+    - name: Deploy to GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./
+        # The index_final.html will be deployed. Ensure it's in the root of the repository.
+        # If you have other assets (like CSS, JS, images) they should also be in the root
+        # or configured to be copied to the publish_dir.
